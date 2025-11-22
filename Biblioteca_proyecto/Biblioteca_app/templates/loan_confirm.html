@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="card shadow-lg border-0 rounded-4 w-100 border-top border-5 border-success" style="max-width: 700px;">
+        <div class="card-body p-5">
+            
+            <div class="border-bottom pb-3 mb-4">
+                <h2 class="fw-bold text-success">Confirmar Préstamo</h2>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-4 text-center text-md-start">
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}" class="img-fluid rounded shadow-sm" style="max-height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height: 200px; width: 100%;">
+                            Sin Imagen
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-8">
+                    <h4 class="fw-bold text-dark mb-2">{{ book.title }}</h4>
+                    <p class="text-muted mb-1"><strong>Autor:</strong> {{ book.author }}</p>
+                    <p class="text-muted mb-1"><strong>Género:</strong> {{ book.genre.name }}</p>
+                    <p class="text-muted mb-1"><strong>Ubicación:</strong> {{ book.shelf }}</p>
+                    <p class="small text-secondary mt-3">Copias disponibles: <span class="fw-bold text-dark">{{ book.quantity }}</span></p>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold fs-5 text-dark" for="id_due_date">
+                        Fecha de Devolución
+                    </label>
+                    {{ form.due_date }}
+                    <div class="form-text">El préstamo no puede ser mayor a 7 días.</div>
+                    {% if form.due_date.errors %}
+                        <div class="text-danger small mt-1">{{ form.due_date.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'catalog' %}" class="btn btn-light w-100 py-2 fw-bold border">
+                            Cancelar
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

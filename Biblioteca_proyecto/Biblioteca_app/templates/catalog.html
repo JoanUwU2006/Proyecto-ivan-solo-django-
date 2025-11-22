@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-5 text-center text-md-start">
+        <h1 class="display-5 fw-bold text-dark mb-2">Glossary Industries Web</h1>
+        <p class="text-muted lead">Explora nuestra colección y solicita préstamos</p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-center">
+                <div class="col-12 col-md-7 position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted">
+                            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control bg-light border-start-0 py-3" placeholder="Buscar por título, autor o ISBN...">
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted">
+                            <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6 6.414V20a1 1 0 01-.553.894l-4-1a1 1 0 01-1.447-.894v-7.586l-6-6.414a1 1 0 01-.293-.707V4z" /></svg>
+                        </span>
+                        <select name="major" onchange="this.form.submit()" class="form-select bg-light border-start-0 py-3 cursor-pointer">
+                            <option value="">Todas las Carreras</option>
+                            {% for major in majors %}
+                                <option value="{{ major.id }}" {% if selected_major == major.id %}selected{% endif %}>
+                                    {{ major.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-success py-3 fw-bold shadow-sm transition">
+                        Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 pb-5">
+        {% for book in books %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition">
+                <div class="position-relative bg-light overflow-hidden" style="height: 300px;">
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
+                            <svg style="width: 64px; height: 64px; opacity: 0.5;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" /></svg>
+                            <span class="small fw-bold mt-2">Sin portada</span>
+                        </div>
+                    {% endif %}
+                    
+                    <span class="position-absolute top-0 end-0 m-3 badge rounded-pill {% if book.quantity > 0 %}bg-success{% else %}bg-danger{% endif %} shadow-sm">
+                        {% if book.quantity > 0 %}Disponible{% else %}Agotado{% endif %}
+                    </span>
+                </div>
+
+                <div class="card-body d-flex flex-column p-4">
+                    <h5 class="card-title fw-bold text-dark mb-1 text-truncate" title="{{ book.title }}">{{ book.title }}</h5>
+                    <p class="card-subtitle text-muted small mb-3">{{ book.author }}</p>
+                    
+                    <div class="mt-auto">
+                        {% if book.shelf %}
+                        <div class="d-flex align-items-center small text-muted bg-light p-2 rounded mb-3">
+                            <svg class="me-2 text-success" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <span class="text-truncate">Ubicación: {{ book.shelf }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <span class="small text-muted">
+                                Copias: <strong class="text-dark">{{ book.quantity }}</strong>
+                            </span>
+                            
+                            {% if book.quantity > 0 %}
+                                <a href="{% url 'loan_book' book.id %}" class="btn btn-sm btn-success fw-bold d-flex align-items-center">
+                                    Solicitar
+                                    <svg class="ms-1" style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </a>
+                            {% else %}
+                                <button disabled class="btn btn-sm btn-secondary fw-bold" style="opacity: 0.6;">
+                                    No disponible
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="d-inline-block p-4 rounded-circle bg-light mb-3">
+                    <svg style="width: 40px; height: 40px;" class="text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" /></svg>
+                </div>
+                <h3 class="h5 text-dark">No se encontraron libros</h3>
+                <p class="text-muted">Intenta con otra búsqueda o selecciona otra carrera.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Pequeños ajustes adicionales para mejorar la estética */
+    .hover-shadow:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+        transition: all 0.3s ease;
+    }
+    .object-fit-cover {
+        object-fit: cover;
+    }
+</style>
+{% endblock %}

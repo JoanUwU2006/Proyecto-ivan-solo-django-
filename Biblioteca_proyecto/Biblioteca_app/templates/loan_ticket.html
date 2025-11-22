@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center min-vh-80">
+    <div class="card shadow-lg border-0 rounded-4 position-relative w-100" style="max-width: 400px;">
+        
+        <a href="{% url 'my_loans' %}" class="position-absolute top-0 end-0 m-3 text-muted text-decoration-none fs-4 fw-bold">&times;</a>
+
+        <div class="card-body text-center p-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 rounded-circle mb-4" style="width: 64px; height: 64px;">
+                <svg class="text-success" style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            
+            <h3 class="fw-bold text-dark mb-2">¡Préstamo Registrado!</h3>
+            <p class="text-muted small mb-4">
+                Muestra este código en biblioteca para validar tu entrega o devolución.
+            </p>
+            
+            <div class="border-top border-bottom border-dashed py-4 mb-4">
+                <h5 class="fw-bold text-success text-uppercase mb-1">
+                    {{ loan.book.title }}
+                </h5>
+                <p class="text-dark fw-medium mb-0">
+                    Usuario: {{ loan.user.username }}
+                </p>
+                <small class="text-muted">ID Préstamo: #{{ loan.id }}</small>
+            </div>
+            
+            <div class="mb-4">
+                <img src="data:image/png;base64,{{ qr_image }}" alt="Código QR del Préstamo" class="img-fluid border border-4 border-white shadow-sm rounded" style="width: 160px;">
+            </div>
+
+            <a href="{% url 'my_loans' %}" class="btn btn-success w-100 py-2 fw-bold rounded-3">
+                Ver Mis Préstamos
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

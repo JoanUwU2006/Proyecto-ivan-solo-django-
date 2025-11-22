@@ -1,0 +1,61 @@
+/* styles.css: Personalización sobre Bootstrap 5 */
+
+:root {
+    --brand-green: #2A7C3B;
+    --brand-green-dark: #1e5c2b;
+    --brand-green-light: #369b4b;
+    --bg-gray: #f8f9fa; /* Bootstrap gray-100 equiv */
+}
+
+body {
+    background-color: var(--bg-gray);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* --- Sobrescribir Bootstrap Success con tu Verde --- */
+.text-success { color: var(--brand-green) !important; }
+.bg-success { background-color: var(--brand-green) !important; }
+.border-success { border-color: var(--brand-green) !important; }
+
+.btn-success {
+    background-color: var(--brand-green);
+    border-color: var(--brand-green);
+    font-weight: 600;
+}
+
+.btn-success:hover {
+    background-color: var(--brand-green-dark);
+    border-color: var(--brand-green-dark);
+}
+
+.btn-outline-success {
+    color: var(--brand-green);
+    border-color: var(--brand-green);
+}
+
+.btn-outline-success:hover {
+    background-color: var(--brand-green);
+    color: white;
+}
+
+/* --- Utilidades Extras --- */
+.card {
+    border: none;
+    border-radius: 1rem; /* rounded-xl */
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 0.25rem rgba(42, 124, 59, 0.25);
+}
+
+/* Sidebar Link Activo (para base.html) */
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+    background-color: var(--brand-green-light);
+}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="card shadow-lg border-0 rounded-4 w-100" style="max-width: 450px;">
+        <div class="card-body p-5">
+            <h2 class="text-center fw-bold text-success mb-4">Iniciar Sesión</h2>
+
+            <form method="post" class="d-grid gap-3">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div class="alert alert-danger py-2 small text-center">
+                        Usuario o contraseña incorrectos.
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label class="form-label text-secondary fw-bold" for="id_username">Matrícula</label>
+                    <input type="text" name="username" required id="id_username" 
+                        class="form-control bg-light border-success border-opacity-25 py-2"
+                        placeholder="Ej: 24TID001" autofocus>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <label class="form-label text-secondary fw-bold" for="id_password">Contraseña</label>
+                        <a href="{% url 'reset_password' %}" class="small text-success text-decoration-none fw-bold">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+                    <input type="password" name="password" required id="id_password" 
+                        class="form-control bg-light border-success border-opacity-25 py-2"
+                        placeholder="********">
+                </div>
+
+                <button type="submit" class="btn btn-success py-2 fw-bold mt-2 rounded-3">
+                    Entrar
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small mb-0">
+                    ¿No tienes una cuenta? 
+                    <a href="{% url 'register' %}" class="text-success fw-bold text-decoration-none">
+                        Regístrate
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

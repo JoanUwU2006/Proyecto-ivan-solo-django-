@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-5">
+        <h2 class="fw-bold text-dark">Mis Préstamos</h2>
+        <p class="text-muted lead">Historial de tus libros solicitados</p>
+    </div>
+
+    {% if loans %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for loan in loans %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border border-success border-opacity-25">
+                    <div class="card-body d-flex flex-column">
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                {% if loan.book.image %}
+                                    <img src="{{ loan.book.image.url }}" alt="{{ loan.book.title }}" class="rounded shadow-sm me-3" style="width: 48px; height: 64px; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 150px;">{{ loan.book.title }}</h6>
+                                    <small class="text-muted">ID: #{{ loan.id }}</small>
+                                </div>
+                            </div>
+                            
+                            {% if loan.is_returned %}
+                                <span class="badge bg-secondary rounded-pill">Devuelto</span>
+                            {% elif loan.is_overdue %} 
+                                <span class="badge bg-danger rounded-pill">Vencido</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill">Activo</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="row mb-3 flex-grow-1 border-bottom border-success border-opacity-10 pb-3">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Solicitado</small>
+                                <span class="fw-semibold text-dark">{{ loan.loan_date|date:"d M Y" }}</span>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Vence</small>
+                                <span class="fw-semibold text-dark">{{ loan.due_date|date:"d M Y" }}</span>
+                            </div>
+                        </div>
+
+                        {% if not loan.is_returned and loan.fine > 0 %}
+                            <div class="alert alert-danger d-flex justify-content-between align-items-center p-2 mb-0">
+                                <span class="fw-bold small">Multa:</span>
+                                <span class="fw-extrabold fs-5">${{ loan.fine }}</span>
+                            </div>
+                        {% elif not loan.is_returned %}
+                            <div class="alert alert-success p-2 mb-0 text-center small fw-medium">
+                                ¡Disfruta tu lectura!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 bg-white rounded-3 border border-2 border-dashed">
+            <svg class="text-muted mb-3" style="width: 48px; height: 48px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" />
+            </svg>
+            <h5>No tienes préstamos activos</h5>
+            <p class="text-muted">Ve al catálogo para solicitar un libro.</p>
+            <a href="{% url 'catalog' %}" class="btn btn-success mt-2">
+                Ir al Catálogo
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+    <div class="card shadow-lg border-0 rounded-4 w-100" style="max-width: 500px;">
+        <div class="card-body p-5">
+            
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+                    <svg class="text-primary" width="30" height="30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h2 class="fw-bold text-dark">Extender Préstamo</h2>
+                <p class="text-muted small">Solo administradores</p>
+            </div>
+
+            <div class="bg-light p-3 rounded border mb-4 small">
+                <p class="mb-1"><strong>Libro:</strong> {{ loan.book.title }}</p>
+                <p class="mb-1"><strong>Usuario:</strong> {{ loan.user.username }}</p>
+                <p class="mb-0"><strong>Vencimiento actual:</strong> <span class="text-danger fw-bold">{{ loan.due_date|date:"d M Y" }}</span></p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">Nueva Fecha de Vencimiento</label>
+                    {{ form.new_due_date }}
+                    <div class="form-text text-primary">* Máximo 7 días a partir de hoy.</div>
+                    {% if form.new_due_date.errors %}
+                        <div class="text-danger small mt-1">{{ form.new_due_date.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'custom_dashboard' %}" class="btn btn-light w-100 fw-bold border">
+                            Cancelar
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

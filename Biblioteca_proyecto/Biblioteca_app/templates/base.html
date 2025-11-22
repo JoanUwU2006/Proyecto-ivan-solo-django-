@@ -1,0 +1,134 @@
+{% load static %}
+{% load bootstrap5 %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca UPTREP</title>
+    
+    {# Carga CSS y JS de Bootstrap automáticamente #}
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+
+    {# Tu CSS personalizado (opcional, para colores específicos) #}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <style>
+        /* Estilos personalizados para imitar tu diseño original */
+        .sidebar-custom {
+            width: 280px;
+            background-color: #2A7C3B; /* Tu verde corporativo */
+            min-height: 100vh;
+        }
+        .nav-link-custom {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .nav-link-custom:hover {
+            background-color: #1e5c2b; /* Verde más oscuro al pasar el mouse */
+            color: white;
+        }
+        .nav-link-custom svg {
+            width: 24px;
+            height: 24px;
+        }
+        .main-content {
+            flex: 1;
+            background-color: #f8f9fa; /* Gris muy claro de fondo */
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="d-flex min-vh-100">
+        <aside class="d-flex flex-column flex-shrink-0 p-3 text-white sidebar-custom sticky-top" style="height: 100vh; position: sticky; top: 0;">
+            
+            <div class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none px-2">
+                <div class="bg-white text-success rounded d-flex justify-content-center align-items-center fw-bold me-2" style="width: 40px; height: 40px;">
+                    UP
+                </div>
+                <div>
+                    <h1 class="fs-5 fw-bold m-0">UPTREP</h1>
+                    <small class="text-white-50" style="font-size: 0.75rem;">Sistema Bibliotecario</small>
+                </div>
+            </div>
+            
+            <hr>
+
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item mb-2">
+                    <a href="{% url 'catalog' %}" class="nav-link-custom">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                        Catálogo
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'my_loans' %}" class="nav-link-custom">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253"></path></svg>
+                            Mis Préstamos
+                        </a>
+                    </li>
+
+                    {% if user.is_staff %}
+                        <li class="nav-item mb-2">
+                            <a href="{% url 'custom_dashboard' %}" class="nav-link-custom">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.564.343 1.258.12 1.724-.106z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Admin
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <hr>
+
+            <div class="dropdown">
+                {% if user.is_authenticated %}
+                    <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
+                            <strong>{{ user.username|make_list|first|upper }}</strong>
+                        </div>
+                        <strong>{{ user.username }}</strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+                        <li>
+                            <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">Cerrar Sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-light w-100 fw-bold text-success">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="main-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+</body>
+</html>
