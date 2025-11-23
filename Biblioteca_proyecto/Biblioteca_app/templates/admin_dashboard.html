@@ -285,6 +285,30 @@
                 </div>
 
             {% else %}
+                <div class="p-4 pb-2 bg-light border-bottom">
+                    <form method="get" class="row justify-content-end">
+                        <input type="hidden" name="tab" value="{{ active_tab }}">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-white text-muted border-end-0">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" 
+                                       name="q_loan" 
+                                       class="form-control border-start-0 ps-0" 
+                                       placeholder="Buscar usuario o libro..." 
+                                       value="{{ search_query }}">
+                                <button class="btn btn-success fw-bold" type="submit">Buscar</button>
+                                {% if search_query %}
+                                    <a href="?tab={{ active_tab }}" class="btn btn-outline-secondary" title="Limpiar búsqueda">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light text-secondary">
@@ -339,7 +363,7 @@
                                 <td colspan="6" class="text-center py-5">
                                     <div class="text-muted d-flex flex-column align-items-center">
                                         <svg style="width: 48px; height: 48px; opacity: 0.2;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                                        <p class="mt-2 mb-0 fw-medium">No hay registros en esta categoría.</p>
+                                        <p class="mt-2 mb-0 fw-medium">No se encontraron registros.</p>
                                     </div>
                                 </td>
                             </tr>

@@ -23,22 +23,39 @@
                 {% csrf_token %}
                 
                 <div class="mb-4">
-                    <label class="form-label fw-bold text-dark">Nueva Fecha de Vencimiento</label>
-                    {{ form.new_due_date }}
-                    <div class="form-text text-primary">* Máximo 7 días a partir de hoy.</div>
+                    <label class="form-label fw-bold text-dark" for="id_new_due_date">Nueva Fecha de Vencimiento</label>
+                    
+                    {# Renderizamos el input manualmente para inyectar min y max dinámicos desde la vista #}
+                    <input type="date" 
+                           name="new_due_date" 
+                           class="form-control shadow-sm" 
+                           required 
+                           id="id_new_due_date"
+                           min="{{ min_date }}" 
+                           max="{{ max_date }}"
+                           value="{{ form.new_due_date.value|date:'Y-m-d'|default:'' }}">
+
+                    <div class="form-text text-primary">
+                        <i class="fas fa-info-circle me-1"></i>Máximo 7 días a partir de hoy.
+                    </div>
+                    
                     {% if form.new_due_date.errors %}
                         <div class="text-danger small mt-1">{{ form.new_due_date.errors.0 }}</div>
+                    {% endif %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="text-danger small mt-1">{{ form.non_field_errors.0 }}</div>
                     {% endif %}
                 </div>
 
                 <div class="row g-2">
                     <div class="col-6">
-                        <a href="{% url 'custom_dashboard' %}" class="btn btn-light w-100 fw-bold border">
+                        <a href="{% url 'custom_dashboard' %}" class="btn btn-light w-100 fw-bold border transition-hover">
                             Cancelar
                         </a>
                     </div>
                     <div class="col-6">
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm transition-hover">
                             Confirmar
                         </button>
                     </div>
@@ -47,4 +64,14 @@
         </div>
     </div>
 </div>
+
+<style>
+    .transition-hover {
+        transition: all 0.2s ease;
+    }
+    .transition-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.10)!important;
+    }
+</style>
 {% endblock %}

@@ -228,22 +228,42 @@ class AdminDashboardView(StaffRequiredMixin, TemplateView):
 
         # 2. Lógica de Pestañas (Filtrado de la tabla)
         active_tab = self.request.GET.get('tab', 'active')
-        context['active_tab'] = active_tab
-        
-        if active_tab == 'active':
-            context['loans_list'] = Loan.objects.filter(is_returned=False).select_related('user', 'book').order_by('due_date')
-        elif active_tab == 'delayed':
-            context['loans_list'] = Loan.objects.filter(due_date__lt=today, is_returned=False).select_related('user', 'book').order_by('due_date')
-        elif active_tab == 'history':
-            context['loans_list'] = Loan.objects.all().select_related('user', 'book').order_by('-loan_date')[:50]
-        else:
-            context['loans_list'] = []
+        search_query = self.request.GET.get('q_loan', '')  # <-- Capturamos la búsqueda
 
-        # 3. Formularios Vacíos (para los modales/pestañas de creación)
+        context['active_tab'] = active_tab
+        context['search_query'] = search_query
+        
+        # Queryset base dependiendo del TAB seleccionado
+        loans_queryset = Loan.objects.none()
+
+        if active_tab == 'active':
+            loans_queryset = Loan.objects.filter(is_returned=False).select_related('user', 'book').order_by('due_date')
+        elif active_tab == 'delayed':
+            loans_queryset = Loan.objects.filter(due_date__lt=today, is_returned=False).select_related('user', 'book').order_by('due_date')
+        elif active_tab == 'history':
+            loans_queryset = Loan.objects.all().select_related('user', 'book').order_by('-loan_date')
+
+        # 3. Aplicar Filtro de Búsqueda si existe
+        if search_query and active_tab in ['active', 'delayed', 'history']:
+            loans_queryset = loans_queryset.filter(
+                Q(user__username__icontains=search_query) |
+                Q(user__first_name__icontains=search_query) |
+                Q(user__last_name__icontains=search_query) |
+                Q(book__title__icontains=search_query) |
+                Q(book__isbn__icontains=search_query)
+            )
+        
+        # Limitar historial si no hay búsqueda (para no cargar todo)
+        if active_tab == 'history' and not search_query:
+            loans_queryset = loans_queryset[:50]
+
+        context['loans_list'] = loans_queryset
+
+        # 4. Formularios Vacíos (para los modales/pestañas de creación)
         context['book_form'] = BookForm()
         context['loan_form'] = AdminLoanForm()
 
-        # 4. Datos para Gráficas (Chart.js)
+        # 5. Datos para Gráficas (Chart.js)
         self._add_chart_data(context)
         
         return context
@@ -338,11 +358,18 @@ class AdminExtendLoanView(StaffRequiredMixin, FormView):
         self.loan_obj = get_object_or_404(Loan, id=self.kwargs['loan_id'])
 
     def get_initial(self):
+        # Por defecto, sugerimos 7 días más a partir de hoy
         return {'new_due_date': timezone.localdate() + timedelta(days=7)}
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['loan'] = self.loan_obj
+        
+        # Calculamos los límites para el calendario HTML
+        today = timezone.localdate()
+        context['min_date'] = (today + timedelta(days=1)).isoformat() # Mínimo mañana
+        context['max_date'] = (today + timedelta(days=7)).isoformat() # Máximo en 7 días
+        
         return context
 
     def form_valid(self, form):
