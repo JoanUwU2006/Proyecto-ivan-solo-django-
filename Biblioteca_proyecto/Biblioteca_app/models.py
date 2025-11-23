@@ -57,7 +57,7 @@ class Book(models.Model):
     genre = models.ForeignKey(Genre, on_delete=models.SET_NULL, null=True, blank=True)
     major = models.ForeignKey(Major, on_delete=models.SET_NULL, null=True, blank=True)
     quantity = models.PositiveIntegerField(default=1)
-    image = models.ImageField(upload_to='book_covers/', blank=True, null=True)
+    image = models.ImageField(upload_to='book_covers/', blank=True, null=True, default='book_covers/default.jpg')
     synopsis = models.TextField(blank=True, null=True)
     shelf = models.CharField(max_length=50, blank=True, null=True)
 

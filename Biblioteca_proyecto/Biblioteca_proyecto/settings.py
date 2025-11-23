@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'django_filters',
     'bootstrap5',
+    'reportlab',
+    'django_select2',
 ]
 
 REST_FRAMEWORK = {
@@ -117,7 +119,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'es-mx'
 
 TIME_ZONE = 'UTC'
 
@@ -165,6 +167,13 @@ LOGOUT_REDIRECT_URL = 'catalog'
 
 # A dónde te manda si intentas entrar a una zona privada sin permiso
 LOGIN_URL = 'login'
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
+    }
+}
 
 
 

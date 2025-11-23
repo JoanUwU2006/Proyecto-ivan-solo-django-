@@ -1,76 +1,162 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Préstamos{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="mb-5">
-        <h2 class="fw-bold text-dark">Mis Préstamos</h2>
-        <p class="text-muted lead">Historial de tus libros solicitados</p>
+<div class="container mt-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+         <h2 class="fw-bold"><i class="fas fa-book-reader me-2 text-success"></i>Mis Préstamos</h2>
+         <span class="text-muted d-none d-md-inline">Usuario: <strong>{{ request.user.username }}</strong></span>
     </div>
 
-    {% if loans %}
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {% for loan in loans %}
-            <div class="col">
-                <div class="card h-100 shadow-sm border border-success border-opacity-25">
-                    <div class="card-body d-flex flex-column">
-                        
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div class="d-flex align-items-center">
-                                {% if loan.book.image %}
-                                    <img src="{{ loan.book.image.url }}" alt="{{ loan.book.title }}" class="rounded shadow-sm me-3" style="width: 48px; height: 64px; object-fit: cover;">
-                                {% endif %}
-                                <div>
-                                    <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 150px;">{{ loan.book.title }}</h6>
-                                    <small class="text-muted">ID: #{{ loan.id }}</small>
+    <ul class="nav nav-tabs nav-fill mb-4 fw-bold" id="loanTabs" role="tablist" style="border-bottom: 2px solid #dee2e6;">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active py-3" id="activos-tab" data-bs-toggle="tab"
+                    data-bs-target="#activos-content" type="button" role="tab"
+                    aria-controls="activos-content" aria-selected="true">
+                <i class="fas fa-book-open me-2"></i>Activos
+                <span class="badge bg-success rounded-pill ms-2">{{ active_loans.count }}</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link py-3" id="devueltos-tab" data-bs-toggle="tab"
+                    data-bs-target="#devueltos-content" type="button" role="tab"
+                    aria-controls="devueltos-content" aria-selected="false">
+                <i class="fas fa-history me-2"></i>Historial
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="loanTabsContent">
+
+        <div class="tab-pane fade show active" id="activos-content" role="tabpanel" aria-labelledby="activos-tab">
+            {% if active_loans %}
+                <div class="row g-4">
+                    {% for loan in active_loans %}
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 h-100 overflow-hidden" style="border-left: 5px solid #198754 !important;">
+                            <div class="row g-0 h-100">
+                                <div class="col-md-4 position-relative bg-light d-flex align-items-center justify-content-center">
+                                    {% if loan.book.image %}
+                                        <img src="{{ loan.book.image.url }}" 
+                                             class="img-fluid w-100 h-100 object-fit-cover" 
+                                             alt="{{ loan.book.title }}" 
+                                             style="min-height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="text-muted p-4 text-center" style="min-height: 200px;">
+                                            <i class="fas fa-book fa-3x mb-2 opacity-50"></i><br>Sin portada
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="card-body d-flex flex-column h-100">
+                                        <h5 class="card-title text-success fw-bold mb-3">{{ loan.book.title }}</h5>
+
+                                        <div class="mb-3 flex-grow-1">
+                                             <p class="card-text small text-muted mb-1">
+                                                <i class="fas fa-barcode me-2"></i>ID Préstamo: <strong>#{{ loan.id }}</strong>
+                                            </p>
+                                            <p class="card-text mb-1">
+                                                <small class="text-muted"><i class="far fa-calendar-alt me-2 text-success"></i>Desde: {{ loan.loan_date|date:"d M Y" }}</small>
+                                            </p>
+                                            <p class="card-text">
+                                                <small class="text-muted"><i class="far fa-clock me-2 text-danger"></i>Vence: <span class="fw-bold text-danger">{{ loan.due_date|date:"d M Y" }}</span></small>
+                                            </p>
+                                        </div>
+
+                                        <div class="mt-auto pt-3 border-top">
+                                            {% if user.is_staff %}
+                                                <form action="{% url 'return_book' loan.id %}" method="post">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-outline-success w-100 fw-bold">
+                                                        <i class="fas fa-check-circle me-2"></i>Devolver Libro
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <div class="text-center text-muted small py-2">
+                                                    <i class="fas fa-info-circle me-1"></i> Acude a biblioteca para devolver este libro.
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            
-                            {% if loan.is_returned %}
-                                <span class="badge bg-secondary rounded-pill">Devuelto</span>
-                            {% elif loan.is_overdue %} 
-                                <span class="badge bg-danger rounded-pill">Vencido</span>
-                            {% else %}
-                                <span class="badge bg-success rounded-pill">Activo</span>
-                            {% endif %}
                         </div>
-
-                        <div class="row mb-3 flex-grow-1 border-bottom border-success border-opacity-10 pb-3">
-                            <div class="col-6">
-                                <small class="text-muted d-block">Solicitado</small>
-                                <span class="fw-semibold text-dark">{{ loan.loan_date|date:"d M Y" }}</span>
-                            </div>
-                            <div class="col-6">
-                                <small class="text-muted d-block">Vence</small>
-                                <span class="fw-semibold text-dark">{{ loan.due_date|date:"d M Y" }}</span>
-                            </div>
-                        </div>
-
-                        {% if not loan.is_returned and loan.fine > 0 %}
-                            <div class="alert alert-danger d-flex justify-content-between align-items-center p-2 mb-0">
-                                <span class="fw-bold small">Multa:</span>
-                                <span class="fw-extrabold fs-5">${{ loan.fine }}</span>
-                            </div>
-                        {% elif not loan.is_returned %}
-                            <div class="alert alert-success p-2 mb-0 text-center small fw-medium">
-                                ¡Disfruta tu lectura!
-                            </div>
-                        {% endif %}
                     </div>
+                    {% endfor %}
                 </div>
-            </div>
-            {% endfor %}
+            {% else %}
+                <div class="alert alert-light border shadow-sm text-center p-5" role="alert">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3 opacity-50"></i>
+                    <p class="text-muted mb-0">¡Excelente! No tienes préstamos pendientes.</p>
+                    <a href="{% url 'catalog' %}" class="btn btn-success mt-3">Ir al Catálogo</a>
+                </div>
+            {% endif %}
         </div>
-    {% else %}
-        <div class="text-center py-5 bg-white rounded-3 border border-2 border-dashed">
-            <svg class="text-muted mb-3" style="width: 48px; height: 48px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" />
-            </svg>
-            <h5>No tienes préstamos activos</h5>
-            <p class="text-muted">Ve al catálogo para solicitar un libro.</p>
-            <a href="{% url 'catalog' %}" class="btn btn-success mt-2">
-                Ir al Catálogo
-            </a>
+
+        <div class="tab-pane fade" id="devueltos-content" role="tabpanel" aria-labelledby="devueltos-tab">
+            {% if returned_loans_history %}
+                <div class="list-group shadow-sm">
+                    {% for loan in returned_loans_history %}
+                    <div class="list-group-item list-group-item-action p-3 border-0 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 me-3">
+                                {% if loan.book.image %}
+                                    <img src="{{ loan.book.image.url }}" alt="{{ loan.book.title }}" class="rounded shadow-sm" style="width: 60px; height: 90px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted shadow-sm" style="width: 60px; height: 90px;">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <div class="d-flex w-100 justify-content-between align-items-start mb-2 flex-column flex-sm-row">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-dark">{{ loan.book.title }}</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user-circle me-1"></i>Usuario: {{ loan.user.username }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2 mt-2 mt-sm-0">Devuelto</span>
+                                </div>
+
+                                <small class="text-muted d-block">
+                                    <span class="me-3 d-block d-sm-inline"><i class="fas fa-arrow-right text-success me-1"></i>Prestado: {{ loan.loan_date|date:"d/m/Y" }}</span>
+                                    <span class="d-block d-sm-inline"><i class="fas fa-check text-primary me-1"></i>Devuelto: {{ loan.due_date|date:"d/m/Y" }}</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                 <div class="alert alert-light border shadow-sm text-center p-5" role="alert">
+                    <i class="fas fa-history fa-3x text-muted mb-3 opacity-50"></i>
+                    <p class="text-muted mb-0">Aún no tienes historial de libros devueltos.</p>
+                </div>
+            {% endif %}
         </div>
-    {% endif %}
+    </div>
 </div>
+
+<style>
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+    }
+    .nav-tabs .nav-link:hover {
+        color: #198754;
+        background: transparent;
+    }
+    .nav-tabs .nav-link.active {
+        color: #198754 !important;
+        background-color: transparent !important;
+        border-bottom: 3px solid #198754 !important;
+    }
+</style>
 {% endblock %}

@@ -8,58 +8,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Biblioteca UPTREP</title>
     
-    {# Carga CSS y JS de Bootstrap automáticamente #}
     {% bootstrap_css %}
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
     {% bootstrap_javascript %}
-
-    {# Tu CSS personalizado (opcional, para colores específicos) #}
+    
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-    <style>
-        /* Estilos personalizados para imitar tu diseño original */
-        .sidebar-custom {
-            width: 280px;
-            background-color: #2A7C3B; /* Tu verde corporativo */
-            min-height: 100vh;
-        }
-        .nav-link-custom {
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px;
-            border-radius: 6px;
-            text-decoration: none;
-            transition: background-color 0.3s;
-        }
-        .nav-link-custom:hover {
-            background-color: #1e5c2b; /* Verde más oscuro al pasar el mouse */
-            color: white;
-        }
-        .nav-link-custom svg {
-            width: 24px;
-            height: 24px;
-        }
-        .main-content {
-            flex: 1;
-            background-color: #f8f9fa; /* Gris muy claro de fondo */
-            padding: 2rem;
-        }
-    </style>
-</head>
+    </head>
 <body>
 
-    <div class="d-flex min-vh-100">
-        <aside class="d-flex flex-column flex-shrink-0 p-3 text-white sidebar-custom sticky-top" style="height: 100vh; position: sticky; top: 0;">
-            
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <button class="mobile-nav-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="d-flex min-vh-100 flex-column flex-lg-row">
+        
+        <aside class="sidebar-custom d-flex flex-column flex-shrink-0 p-3 text-white" id="sidebar">
             <div class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none px-2">
-                <div class="bg-white text-success rounded d-flex justify-content-center align-items-center fw-bold me-2" style="width: 40px; height: 40px;">
+                <div class="bg-white text-success rounded d-flex justify-content-center align-items-center fw-bold me-2" style="width: 40px; height: 40px; min-width: 40px;">
                     UP
                 </div>
                 <div>
                     <h1 class="fs-5 fw-bold m-0">UPTREP</h1>
                     <small class="text-white-50" style="font-size: 0.75rem;">Sistema Bibliotecario</small>
                 </div>
+                <button class="btn text-white ms-auto d-lg-none" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
             
             <hr>
@@ -67,24 +48,21 @@
             <ul class="nav nav-pills flex-column mb-auto">
                 <li class="nav-item mb-2">
                     <a href="{% url 'catalog' %}" class="nav-link-custom">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                        Catálogo
+                        <i class="fas fa-book"></i> Catálogo
                     </a>
                 </li>
 
                 {% if user.is_authenticated %}
                     <li class="nav-item mb-2">
                         <a href="{% url 'my_loans' %}" class="nav-link-custom">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253"></path></svg>
-                            Mis Préstamos
+                            <i class="fas fa-book-reader"></i> Mis Préstamos
                         </a>
                     </li>
 
                     {% if user.is_staff %}
                         <li class="nav-item mb-2">
                             <a href="{% url 'custom_dashboard' %}" class="nav-link-custom">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.564.343 1.258.12 1.724-.106z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                Admin
+                                <i class="fas fa-tachometer-alt"></i> Admin
                             </a>
                         </li>
                     {% endif %}
@@ -99,7 +77,7 @@
                         <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
                             <strong>{{ user.username|make_list|first|upper }}</strong>
                         </div>
-                        <strong>{{ user.username }}</strong>
+                        <strong class="text-truncate">{{ user.username }}</strong>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
                         <li>
@@ -115,10 +93,10 @@
             </div>
         </aside>
 
-        <main class="main-content">
+        <main class="main-content w-100 p-4">
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show shadow-sm" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -129,6 +107,12 @@
             {% endblock %}
         </main>
     </div>
-
+    
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show-sidebar');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+    </script>
 </body>
 </html>

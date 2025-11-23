@@ -1,176 +1,311 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<div class="container-fluid pb-5">
+{{ loan_form.media }}
+
+<div class="container-fluid py-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="fw-bold text-dark">Panel de Administración</h1>
+            <h1 class="fw-bold text-dark display-6">Panel de Administración</h1>
             <p class="text-muted">Gestión general del sistema bibliotecario</p>
         </div>
-        <button onclick="generatePDF()" class="btn btn-dark d-flex align-items-center shadow-sm">
+        
+        <a href="{% url 'generate_report_pdf' %}" class="btn btn-dark d-flex align-items-center shadow-sm" target="_blank">
             <svg class="me-2" style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            Descargar Reporte
-        </button>
+            Descargar Reporte (PDF)
+        </a>
     </div>
 
-    <div id="dashboard-content" class="p-4 bg-light rounded-3">
-        <div class="row g-4 mb-4">
-            <div class="col-md-4">
-                <div class="card shadow-sm border-start border-4 border-success h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 text-success">
-                            <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" /></svg>
-                        </div>
-                        <div>
-                            <small class="text-muted text-uppercase fw-bold">Total Copias</small>
-                            <h2 class="fw-bold mb-0">{{ total_books }}</h2>
-                        </div>
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-start border-4 border-success h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 text-success">
+                        <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.206 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.794 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.794 5 16.5 5c1.706 0 3.332.477 4.5 1.253v13C19.832 18.477 18.206 18 16.5 18c-1.706 0-3.332.477-4.5 1.253" /></svg>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card shadow-sm border-start border-4 border-primary h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
-                            <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        </div>
-                        <div>
-                            <small class="text-muted text-uppercase fw-bold">Préstamos Activos</small>
-                            <h2 class="fw-bold text-primary mb-0">{{ active_loans_count }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card shadow-sm border-start border-4 border-danger h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 text-danger">
-                            <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                        </div>
-                        <div>
-                            <small class="text-muted text-uppercase fw-bold">Retrasados</small>
-                            <h2 class="fw-bold text-danger mb-0">{{ delayed_loans_count }}</h2>
-                        </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Total Copias</small>
+                        <h2 class="fw-bold mb-0">{{ total_books }}</h2>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row g-4 mb-4">
-            <div class="col-lg-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title fw-bold text-dark mb-3">Préstamos por Carrera</h5>
-                        <div style="position: relative; height: 300px;">
-                            <canvas id="majorChart"></canvas>
-                        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-start border-4 border-primary h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
+                        <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body d-flex flex-column justify-content-center">
-                        <h5 class="card-title fw-bold text-dark mb-3">Resumen del Sistema</h5>
-                        <ul class="list-unstyled text-secondary">
-                            <li class="mb-2">• Fecha del reporte: <strong>{% now "d/m/Y" %}</strong></li>
-                            <li class="mb-2">• Usuario generador: {{ user.username }}</li>
-                            <li class="mb-2">• Estado del sistema: <span class="badge bg-success">En línea</span></li>
-                        </ul>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Activos</small>
+                        <h2 class="fw-bold text-primary mb-0">{{ active_loans_count }}</h2>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="mt-5 mb-4">
-        <ul class="nav nav-pills nav-fill gap-2 p-1 bg-white rounded shadow-sm border">
-            <li class="nav-item">
-                <a href="?tab=active" class="nav-link {% if active_tab == 'active' %}active bg-success{% else %}text-secondary{% endif %} fw-bold">Activos</a>
-            </li>
-            <li class="nav-item">
-                <a href="?tab=delayed" class="nav-link {% if active_tab == 'delayed' %}active bg-danger{% else %}text-secondary{% endif %} fw-bold">Retrasados</a>
-            </li>
-            <li class="nav-item">
-                <a href="?tab=history" class="nav-link {% if active_tab == 'history' %}active bg-primary{% else %}text-secondary{% endif %} fw-bold">Historial</a>
-            </li>
-            <li class="nav-item border-start mx-2 d-none d-md-block"></li>
-            <li class="nav-item">
-                <a href="?tab=create_loan" class="nav-link {% if active_tab == 'create_loan' %}active bg-purple text-white{% else %}text-secondary{% endif %} fw-bold" style="{% if active_tab == 'create_loan' %}background-color: #6f42c1;{% endif %}">Crear Préstamo</a>
-            </li>
-            <li class="nav-item">
-                <a href="?tab=add_book" class="nav-link {% if active_tab == 'add_book' %}active bg-warning text-dark{% else %}text-secondary{% endif %} fw-bold">Añadir Libro</a>
-            </li>
-        </ul>
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-start border-4 border-danger h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 text-danger">
+                        <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Retrasados</small>
+                        <h2 class="fw-bold text-danger mb-0">{{ delayed_loans_count }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-start border-4 border-secondary h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 p-3 me-3 text-secondary">
+                        <svg style="width: 32px; height: 32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Histórico</small>
+                        <h2 class="fw-bold text-secondary mb-0">{{ total_loans_history }}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="card shadow border-0">
+        <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+            <ul class="nav nav-pills nav-fill gap-2 p-1 bg-light rounded border">
+                <li class="nav-item">
+                    <a href="?tab=active" class="nav-link {% if active_tab == 'active' %}active bg-success text-white shadow-sm{% else %}text-muted{% endif %} fw-bold transition">
+                        Activos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="?tab=delayed" class="nav-link {% if active_tab == 'delayed' %}active bg-success text-white shadow-sm{% else %}text-muted{% endif %} fw-bold transition">
+                        Retrasados
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="?tab=stats" class="nav-link {% if active_tab == 'stats' %}active bg-success text-white shadow-sm{% else %}text-muted{% endif %} fw-bold transition">
+                        Estadísticas
+                    </a>
+                </li>
+                
+                <li class="nav-item border-start mx-1 d-none d-md-block"></li>
+
+                <li class="nav-item">
+                    <a href="?tab=create_loan" class="nav-link {% if active_tab == 'create_loan' %}active bg-success text-white shadow-sm{% else %}text-muted{% endif %} fw-bold transition">
+                        Crear Préstamo
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="?tab=add_book" class="nav-link {% if active_tab == 'add_book' %}active bg-success text-white shadow-sm{% else %}text-muted{% endif %} fw-bold transition">
+                        Añadir Libro
+                    </a>
+                </li>
+            </ul>
+        </div>
+
         <div class="card-body p-0">
-            {% if active_tab == 'create_loan' %}
-                <div class="p-5 mx-auto" style="max-width: 700px;">
-                    <h4 class="fw-bold mb-4 border-bottom pb-2">Crear Nuevo Préstamo Manual</h4>
-                    <form action="{% url 'admin_create_loan' %}" method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Seleccionar Usuario</label>
-                            {{ loan_form.user }}
-                            {# Asegúrate de agregar la clase 'form-select' en tu forms.py o aquí con JS, pero por ahora se verá aceptable #}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Seleccionar Libro</label>
-                            {{ loan_form.book }}
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Fecha de Devolución</label>
-                            {{ loan_form.due_date }}
-                            <div class="form-text">Máximo 7 días a partir de hoy.</div>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" style="background-color: #6f42c1; border: none;">Confirmar Préstamo</button>
-                    </form>
-                </div>
-            {% elif active_tab == 'add_book' %}
-                <div class="p-5 mx-auto" style="max-width: 900px;">
-                    <h4 class="fw-bold mb-4 border-bottom pb-2">Añadir Nuevo Libro</h4>
-                    <form action="{% url 'admin_add_book' %}" method="post" enctype="multipart/form-data" class="row g-3">
-                        {% csrf_token %}
-                        {% for field in book_form %}
-                            <div class="col-md-6 {% if field.name == 'synopsis' %}col-12{% endif %}">
-                                <label class="form-label fw-bold">{{ field.label }}</label>
-                                {{ field }} 
-                                {% if field.errors %}
-                                    <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
-                                {% endif %}
+            
+            {% if active_tab == 'stats' %}
+                <div class="p-4 bg-light">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card shadow-sm h-100 border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold text-dark mb-4 text-center">Préstamos por Carrera</h5>
+                                    <div style="height: 300px; position: relative;">
+                                        <canvas id="majorChart"></canvas>
+                                    </div>
+                                </div>
                             </div>
-                        {% endfor %}
-                        <div class="col-12 mt-4">
-                            <button type="submit" class="btn btn-warning w-100 py-2 fw-bold text-dark">Guardar Libro</button>
                         </div>
-                    </form>
+                        
+                        <div class="col-lg-6">
+                            <div class="card shadow-sm h-100 border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold text-dark mb-4 text-center">Préstamos por Género</h5>
+                                    <div style="height: 300px; position: relative;">
+                                        <canvas id="genreChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold text-dark mb-4 text-center">Evolución de Préstamos (Últimos 6 Meses)</h5>
+                                    <div style="height: 300px; position: relative;">
+                                        <canvas id="monthChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+            {% elif active_tab == 'create_loan' %}
+                <div class="container py-5">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8 col-xl-6">
+                            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                                <div class="card-header bg-success text-white p-4 text-center border-0">
+                                    <h4 class="fw-bold mb-1"><i class="fas fa-file-signature me-2"></i>Registrar Préstamo</h4>
+                                    <p class="mb-0 opacity-75 small">Asigna un libro a un estudiante</p>
+                                </div>
+                                <div class="card-body p-5 bg-white">
+                                    <form action="{% url 'admin_create_loan' %}" method="post">
+                                        {% csrf_token %}
+                                        
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold text-secondary text-uppercase small"><i class="fas fa-user me-1"></i> Usuario</label>
+                                            <div class="input-group">
+                                                {{ loan_form.user }}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold text-secondary text-uppercase small"><i class="fas fa-book me-1"></i> Libro</label>
+                                            <div class="input-group">
+                                                {{ loan_form.book }}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4 p-3 bg-light rounded-3 border border-success border-opacity-10">
+                                            <label class="form-label fw-bold text-success text-uppercase small text-center d-block"><i class="far fa-calendar-alt me-1"></i> Fecha de Devolución</label>
+                                            {{ loan_form.due_date }}
+                                            <div class="text-center mt-2">
+                                                <small class="text-muted"><i class="fas fa-info-circle me-1"></i>Máximo 7 días</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-success w-100 py-3 fw-bold rounded-3 shadow transition-hover">
+                                            Confirmar Préstamo <i class="fas fa-check-circle ms-2"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            {% elif active_tab == 'add_book' %}
+                <div class="container py-5">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <div class="card-header bg-dark text-white p-4 d-flex align-items-center justify-content-between border-0">
+                            <div>
+                                <h4 class="fw-bold mb-1"><i class="fas fa-book-medical me-2"></i>Nuevo Libro</h4>
+                                <p class="mb-0 opacity-75 small">Añadir al inventario general</p>
+                            </div>
+                            <i class="fas fa-pen-nib fa-2x opacity-25"></i>
+                        </div>
+                        
+                        <div class="card-body p-5 bg-white">
+                            <form action="{% url 'admin_add_book' %}" method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <div class="row g-4">
+                                    <div class="col-lg-8">
+                                        <h6 class="text-uppercase text-muted fw-bold mb-3 border-bottom pb-2">Información General</h6>
+                                        
+                                        <div class="row g-3">
+                                            <div class="col-md-12">
+                                                <label class="form-label fw-bold small">Título del Libro</label>
+                                                {{ book_form.title }}
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">Autor</label>
+                                                {{ book_form.author }}
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">ISBN</label>
+                                                {{ book_form.isbn }}
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">Género</label>
+                                                {{ book_form.genre }}
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold small">Carrera (Major)</label>
+                                                {{ book_form.major }}
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <label class="form-label fw-bold small">Sinopsis</label>
+                                                {{ book_form.synopsis }}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-lg-4">
+                                        <h6 class="text-uppercase text-muted fw-bold mb-3 border-bottom pb-2">Inventario y Portada</h6>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold small">Cantidad (Stock)</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light"><i class="fas fa-cubes"></i></span>
+                                                {{ book_form.quantity }}
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold small">Ubicación Física</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt"></i></span>
+                                                {{ book_form.shelf }}
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label class="form-label fw-bold small">Portada del Libro</label>
+                                            <div class="card bg-light border-dashed text-center p-3">
+                                                <i class="fas fa-image fa-2x text-muted mb-2"></i>
+                                                {{ book_form.image }}
+                                                <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Formatos: JPG, PNG</small>
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-dark w-100 py-3 fw-bold shadow-sm transition-hover">
+                                            <i class="fas fa-save me-2"></i>Guardar Libro
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
             {% else %}
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light text-secondary">
                             <tr>
-                                <th class="px-4 py-3">Usuario</th>
-                                <th class="px-4 py-3">Libro</th>
-                                <th class="px-4 py-3">Vencimiento</th>
-                                <th class="px-4 py-3">Estado</th>
-                                <th class="px-4 py-3">Acción</th>
+                                <th class="px-4 py-3 border-bottom">Usuario</th>
+                                <th class="px-4 py-3 border-bottom">Libro</th>
+                                <th class="px-4 py-3 border-bottom">Vencimiento</th>
+                                <th class="px-4 py-3 border-bottom">Estado</th>
+                                <th class="px-4 py-3 border-bottom">Multa</th>
+                                <th class="px-4 py-3 border-bottom text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for loan in loans_list %}
                             <tr>
                                 <td class="px-4">
-                                    <div class="fw-bold text-dark">{{ loan.user.first_name }}</div>
+                                    <div class="fw-bold text-dark">{{ loan.user.first_name }} {{ loan.user.last_name }}</div>
                                     <small class="text-muted">{{ loan.user.username }}</small>
                                 </td>
                                 <td class="px-4">
-                                    <div class="text-dark fw-medium">{{ loan.book.title }}</div>
+                                    <div class="text-dark fw-medium text-truncate" style="max-width: 250px;">{{ loan.book.title }}</div>
                                     <small class="text-muted">ISBN: {{ loan.book.isbn }}</small>
                                 </td>
                                 <td class="px-4 {% if loan.due_date < today and not loan.is_returned %}text-danger fw-bold{% endif %}">
@@ -178,26 +313,36 @@
                                 </td>
                                 <td class="px-4">
                                     {% if loan.is_returned %}
-                                        <span class="badge bg-secondary">Devuelto</span>
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Devuelto</span>
                                     {% elif loan.due_date < today %}
-                                        <span class="badge bg-danger">Atrasado</span>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Atrasado</span>
                                     {% else %}
-                                        <span class="badge bg-success">A tiempo</span>
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Activo</span>
                                     {% endif %}
                                 </td>
-                                <td class="px-4">
-                                    <div class="btn-group btn-group-sm">
+                                <td class="px-4 text-danger fw-bold">
+                                    {% if loan.fine > 0 %}${{ loan.fine }}{% else %}-{% endif %}
+                                </td>
+                                <td class="px-4 text-end">
+                                    <div class="btn-group btn-group-sm shadow-sm">
                                         {% if not loan.is_returned %}
-                                            <a href="{% url 'mark_loan_returned' loan.id %}" class="btn btn-outline-primary">Devolver</a>
-                                            <a href="{% url 'admin_extend_loan' loan.id %}" class="btn btn-outline-info">Extender</a>
+                                            <a href="{% url 'mark_loan_returned' loan.id %}" class="btn btn-outline-success fw-bold">Devolver</a>
+                                            <a href="{% url 'admin_extend_loan' loan.id %}" class="btn btn-outline-primary fw-bold">Extender</a>
                                         {% else %}
-                                            <span class="text-muted">-</span>
+                                            <button disabled class="btn btn-light text-muted border">Archivado</button>
                                         {% endif %}
                                     </div>
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="5" class="text-center py-5 text-muted">No hay registros en esta categoría.</td></tr>
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted d-flex flex-column align-items-center">
+                                        <svg style="width: 48px; height: 48px; opacity: 0.2;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                                        <p class="mt-2 mb-0 fw-medium">No hay registros en esta categoría.</p>
+                                    </div>
+                                </td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -207,66 +352,176 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
-    // El script se mantiene igual, Chart.js funciona independiente del framework CSS
-    const ctx = document.getElementById('majorChart').getContext('2d');
-    const labels = JSON.parse('{{ chart_labels_json|safe }}');
-    const data = JSON.parse('{{ chart_data_json|safe }}');
+    document.addEventListener("DOMContentLoaded", function() {
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = '#6c757d';
 
-    if (labels.length > 0) {
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: '# de Préstamos',
-                    data: data,
-                    backgroundColor: ['#2A7C3B', '#36A2EB', '#FFCE56', '#FF6384', '#9966FF', '#FF9F40'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { position: 'right' } }
+        {% if active_tab == 'stats' %}
+            const majorCtx = document.getElementById('majorChart');
+            if (majorCtx) {
+                const majorLabels = JSON.parse('{{ major_labels|safe }}');
+                const majorData = JSON.parse('{{ major_data|safe }}');
+
+                new Chart(majorCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: majorLabels,
+                        datasets: [{
+                            data: majorData,
+                            backgroundColor: ['#2A7C3B', '#36A2EB', '#FFCE56', '#FF6384', '#9966FF', '#4BC0C0'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' }
+                        },
+                        cutout: '70%'
+                    }
+                });
             }
-        });
-    } else {
-        ctx.font = "14px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("No hay datos suficientes", ctx.canvas.width/2, ctx.canvas.height/2);
-    }
 
-    async function generatePDF() {
-        const { jsPDF } = window.jspdf;
-        const element = document.getElementById('dashboard-content');
-        const btn = document.querySelector('button[onclick="generatePDF()"]');
-        const originalText = btn.innerHTML;
-        btn.innerHTML = 'Generando...';
-        btn.disabled = true;
+            const genreCtx = document.getElementById('genreChart');
+            if (genreCtx) {
+                const genreLabels = JSON.parse('{{ genre_labels|safe }}');
+                const genreData = JSON.parse('{{ genre_data|safe }}');
 
-        try {
-            const canvas = await html2canvas(element, { scale: 2 });
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
-            const imgWidth = canvas.width;
-            const imgHeight = canvas.height;
-            const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-            const imgY = 30;
+                new Chart(genreCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: genreLabels,
+                        datasets: [{
+                            label: 'Préstamos',
+                            data: genreData,
+                            backgroundColor: 'rgba(42, 124, 59, 0.7)',
+                            borderColor: '#2A7C3B',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
 
-            pdf.setFontSize(18);
-            pdf.text('Reporte de Estado - Biblioteca UPTREP', 105, 20, null, null, 'center');
-            pdf.addImage(imgData, 'PNG', 10, imgY, imgWidth * ratio, imgHeight * ratio);
-            pdf.save('reporte-biblioteca.pdf');
-        } catch (error) {
-            console.error(error);
-            alert("Error al generar PDF");
-        } finally {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }
-    }
+            const monthCtx = document.getElementById('monthChart');
+            if (monthCtx) {
+                const monthLabels = JSON.parse('{{ month_labels|safe }}');
+                const monthData = JSON.parse('{{ month_data|safe }}');
+
+                new Chart(monthCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: monthLabels,
+                        datasets: [{
+                            label: 'Préstamos por Mes',
+                            data: monthData,
+                            fill: true,
+                            backgroundColor: 'rgba(42, 124, 59, 0.1)',
+                            borderColor: '#2A7C3B',
+                            tension: 0.4,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#2A7C3B',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        {% endif %}
+    });
 </script>
+
+<style>
+    /* ESTILOS PERSONALIZADOS DEL DASHBOARD */
+    
+    .transition-hover {
+        transition: all 0.3s ease;
+    }
+    .transition-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    
+    .border-dashed {
+        border: 2px dashed #dee2e6;
+    }
+    
+    /* Mejoras en Inputs de Bootstrap */
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-color: #dee2e6;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #2A7C3B;
+        box-shadow: 0 0 0 0.25rem rgba(42, 124, 59, 0.15);
+    }
+    
+    /* Estilo para el input file de la portada */
+    input[type=file]::file-selector-button {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        margin-right: 1rem;
+        color: #495057;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    input[type=file]::file-selector-button:hover {
+        background-color: #e9ecef;
+    }
+
+    /* Transición para pestañas */
+    .nav-link.active {
+        background-color: #2A7C3B !important; 
+    }
+    .nav-link:hover:not(.active) {
+        background-color: #e9ecef;
+    }
+
+    /* ✅ FIX PARA SELECT2 + BOOTSTRAP */
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 0.5rem !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+        padding-left: 12px !important;
+        color: #212529 !important;
+    }
+</style>
 {% endblock %}
